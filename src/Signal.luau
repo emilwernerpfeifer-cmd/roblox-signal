@@ -17,6 +17,8 @@ export type Signal<T...> = {
 	Wait: (self: Signal<T...>) -> T...,
 	Fire: (self: Signal<T...>, T...) -> (),
 	Destroy: (self: Signal<T...>) -> (),
+	GetConnectionCount: (self: Signal<T...>) -> number,
+	IsDestroyed: (self: Signal<T...>) -> boolean,
 }
 
 local Signal = {}
@@ -156,6 +158,20 @@ function Signal.new<T...>(options: Options?): Signal<T...>
 		end
 		destroyed = true
 		table.clear(connections)
+	end
+
+	function signal:GetConnectionCount(): number
+		local count = 0
+		for _, conn in connections do
+			if conn.connected then
+				count += 1
+			end
+		end
+		return count
+	end
+
+	function signal:IsDestroyed(): boolean
+		return destroyed
 	end
 
 	return signal
